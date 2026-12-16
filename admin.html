@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel · Mdrno foto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#111);--ink:light-dark(#0b0b0b,#f4f1ea);--card:light-dark(#fff,#1c1c1c);--lime:#c6ff3d;--org:#ff6a1a;--blu:#2b4bff;--blk:#0b0b0b;--line:light-dark(#0b0b0b,#f4f1ea)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+.stk{border:3px solid var(--line);box-shadow:5px 5px 0 var(--line);border-radius:14px;background:var(--card)}
+.btn{min-height:48px;padding:10px 18px;border:3px solid var(--blk);border-radius:999px;background:var(--lime);color:var(--blk);font-weight:800;box-shadow:3px 3px 0 var(--blk)}
+.btn[disabled]{opacity:.5}
+.sm{min-height:40px;padding:6px 12px;border:2px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font-weight:700;font-size:14px}
+header{background:var(--blk);color:#f4f1ea}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.logo{font-family:"Archivo Black";font-size:20px}.logo b{background:var(--lime);color:var(--blk);padding:2px 10px;border-radius:8px;display:inline-block;transform:rotate(-3deg)}
+section{padding-block:20px}
+h2{font-size:26px;margin-bottom:12px}
+form,.card{padding:16px;display:grid;gap:12px}
+label{font-weight:700;display:grid;gap:4px}
+input{font:inherit;font-size:16px;padding:12px;border:3px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.list{display:grid;gap:12px}
+.ev{padding:14px;display:grid;gap:8px}
+.ev b{font-family:"Archivo Black";font-size:19px}
+.ev .acts{display:flex;flex-wrap:wrap;gap:8px}
+.meta{font-size:14px;opacity:.8}
+.on{color:#1a7f00;font-weight:800}.off{color:var(--org);font-weight:800}
+.prog{height:14px;border:2px solid var(--line);border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--lime)}
+.ped{padding:12px;display:grid;gap:2px;font-size:15px}
+.ped .st{font-weight:800}
+.msg{font-weight:700;color:var(--org)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="logo"><b>Mdrno</b> panel</div><button class="sm" id="out" hidden style="color:#f4f1ea;border-color:#f4f1ea">Salir</button></div></header>
+
+<main class="wrap">
+<section id="vLogin" hidden>
+  <h2>Entrar</h2>
+  <form id="fLogin" class="stk">
+    <label>Correo<input id="lEm" type="email" autocomplete="username" required></label>
+    <label>Contraseña<input id="lPw" type="password" autocomplete="current-password" required></label>
+    <p class="msg" id="lMsg"></p>
+    <button class="btn">Entrar</button>
+  </form>
+</section>
+
+<div id="vPanel" hidden>
+<section>
+  <h2>Nuevo evento</h2>
+  <form id="fEv" class="stk">
+    <label>Nombre<input id="eNm" required maxlength="120" placeholder="Carrera 10K San Salvador"></label>
+    <label>Fecha<input id="eDt" type="date" required></label>
+    <button class="btn">Crear evento</button>
+  </form>
+</section>
+
+<section id="vSubir" hidden>
+  <h2 id="sTit">Subir fotos</h2>
+  <div class="card stk">
+    <label>Elegí las fotos (JPG)<input id="sFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+    <div class="prog"><i id="sBar"></i></div>
+    <p class="meta" id="sStat">Se sube el original (privado) y una vista previa con marca de agua (pública).</p>
+    <div><button class="sm" id="sCerrar">Cerrar</button></div>
+  </div>
+</section>
+
+<section>
+  <h2>Eventos</h2>
+  <div class="list" id="evs"></div>
+</section>
+
+<section>
+  <h2>Últimos pedidos</h2>
+  <div class="list" id="peds"></div>
+</section>
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const C=window.MDRNO||{};
+const $=id=>document.getElementById(id);
+const sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
+const base=location.href.replace(/admin\.html.*$/,'').replace(/[?#].*$/,'');
+const money=n=>'$'+Number(n).toFixed(2);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+let curEv=null;
+
+async function init(){
+  const {data:{session}}=await sb.auth.getSession();
+  $('vLogin').hidden=!!session;$('vPanel').hidden=!session;$('out').hidden=!session;
+  if(session){cargarEventos();cargarPedidos()}
+}
+$('fLogin').onsubmit=async e=>{e.preventDefault();$('lMsg').textContent='';
+  const {error}=await sb.auth.signInWithPassword({email:$('lEm').value.trim(),password:$('lPw').value});
+  if(error){$('lMsg').textContent='Correo o contraseña incorrectos.';return}init()};
+$('out').onclick=async()=>{await sb.auth.signOut();init()};
+
+/* eventos */
+$('fEv').onsubmit=async e=>{e.preventDefault();
+  const nombre=$('eNm').value.trim();
+  const slug=nombre.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)+'-'+Math.random().toString(36).slice(2,6);
+  const {error}=await sb.from('eventos').insert({nombre,fecha:$('eDt').value,slug});
+  if(error){alertar('No se pudo crear: '+error.message);return}
+  $('fEv').reset();cargarEventos();
+};
+function alertar(t){const p=el('p','msg',t);$('evs').prepend(p);setTimeout(()=>p.remove(),6000)}
+
+async function cargarEventos(){
+  const {data,error}=await sb.from('eventos').select('id,nombre,fecha,slug,activo,fotos(count)').order('creado',{ascending:false});
+  const L=$('evs');L.innerHTML='';
+  if(error){L.append(el('p','msg',error.message));return}
+  if(!data.length){L.append(el('p','meta','Todavía no creaste eventos.'));return}
+  for(const ev of data){
+    const n=ev.fotos?.[0]?.count??0,link=base+'?e='+encodeURIComponent(ev.slug);
+    const c=el('div','ev stk');c.append(el('b',null,ev.nombre));
+    const m=el('div','meta');m.append(document.createTextNode((ev.fecha||'')+' · '+n+' fotos · '));m.append(el('span',ev.activo?'on':'off',ev.activo?'Publicado':'Oculto'));c.append(m);
+    c.append(el('div','meta',link));
+    const a=el('div','acts');
+    const b1=el('button','btn','Subir fotos');b1.onclick=()=>abrirSubida(ev);
+    const b2=el('button','sm','Copiar enlace');b2.onclick=async()=>{try{await navigator.clipboard.writeText(link);b2.textContent='¡Copiado!'}catch(e){b2.textContent='Copialo de arriba'}};
+    const b3=el('button','sm',ev.activo?'Ocultar':'Publicar');b3.onclick=async()=>{await sb.from('eventos').update({activo:!ev.activo}).eq('id',ev.id);cargarEventos()};
+    a.append(b1,b2,b3);c.append(a);L.append(c);
+  }
+}
+
+/* subida */
+function abrirSubida(ev){curEv=ev;$('sTit').textContent='Subir fotos · '+ev.nombre;$('vSubir').hidden=false;$('sBar').style.width='0';$('sFiles').value='';$('vSubir').scrollIntoView({behavior:'smooth'})}
+$('sCerrar').onclick=()=>{$('vSubir').hidden=true};
+
+function marca(ctx,w,h,code){
+  ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-Math.PI/6);
+  const fs=Math.max(16,w/16);
+  ctx.font=`900 ${fs}px Archivo, Arial, sans-serif`;ctx.textAlign='center';
+  ctx.fillStyle='rgba(255,255,255,.38)';ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=Math.max(1,fs/12);
+  const step=fs*2.4,span=Math.hypot(w,h);
+  for(let y=-span;y<span;y+=step)for(let x=-span;x<span;x+=fs*9){
+    const o=(Math.round(y/step)%2)*fs*4.5,t='MDRNO FOTO · '+code;
+    ctx.strokeText(t,x+o,y);ctx.fillText(t,x+o,y);}
+  ctx.restore();
+  ctx.fillStyle='rgba(11,11,11,.78)';ctx.fillRect(0,h-fs*1.5,w,fs*1.5);
+  ctx.fillStyle='#c6ff3d';ctx.font=`800 ${fs*.7}px Archivo, Arial, sans-serif`;ctx.textAlign='left';
+  ctx.fillText('VISTA PREVIA · MDRNO FOTO · '+code,fs*.5,h-fs*.5);
+}
+async function preview(file,code){
+  const bm=await createImageBitmap(file);
+  const s=Math.min(1,1200/Math.max(bm.width,bm.height)),w=Math.round(bm.width*s),h=Math.round(bm.height*s);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  x.drawImage(bm,0,0,w,h);bm.close&&bm.close();marca(x,w,h,code);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.72));
+}
+$('sFiles').onchange=async e=>{
+  const files=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  if(!files.length||!curEv)return;
+  const {data:last}=await sb.from('fotos').select('codigo').eq('evento_id',curEv.id).order('codigo',{ascending:false}).limit(1);
+  let next=(last?.[0]?.codigo||0)+1,ok=0,fail=[],i=0;
+  const jobs=files.map(f=>({f,codigo:next++}));
+  $('sFiles').disabled=true;
+  async function worker(){
+    while(i<jobs.length){const j=jobs[i++];
+      try{
+        const code='#'+String(j.codigo).padStart(3,'0'),path=`${curEv.id}/${String(j.codigo).padStart(4,'0')}.jpg`;
+        const pv=await preview(j.f,code);
+        let r=await sb.storage.from('originales').upload(path,j.f,{contentType:j.f.type||'image/jpeg'});if(r.error)throw r.error;
+        r=await sb.storage.from('previews').upload(path,pv,{contentType:'image/jpeg'});if(r.error)throw r.error;
+        r=await sb.from('fotos').insert({evento_id:curEv.id,codigo:j.codigo,archivo:path});if(r.error)throw r.error;
+        ok++;
+      }catch(err){console.error(err);fail.push(j.f.name)}
+      $('sBar').style.width=((ok+fail.length)/jobs.length*100)+'%';
+      $('sStat').textContent=`Subidas ${ok} de ${jobs.length}`+(fail.length?` · ${fail.length} con error`:'')+'. No cierres esta página.';
+    }
+  }
+  await Promise.all([worker(),worker(),worker()]);
+  $('sStat').textContent=`Listo: ${ok} fotos subidas.`+(fail.length?` Fallaron: ${fail.join(', ')} (volvé a subir solo esas).`:'');
+  $('sFiles').disabled=false;$('sFiles').value='';cargarEventos();
+};
+
+/* pedidos */
+async function cargarPedidos(){
+  const {data,error}=await sb.from('pedidos').select('creado,nombre,telefono,email,monto,estado,foto_ids,paquetes(nombre),eventos(nombre)').order('creado',{ascending:false}).limit(50);
+  const L=$('peds');L.innerHTML='';
+  if(error){L.append(el('p','msg',error.message));return}
+  if(!data.length){L.append(el('p','meta','Aún no hay pedidos.'));return}
+  for(const p of data){
+    const c=el('div','ped stk');
+    const st=el('span','st '+(p.estado==='pagado'?'on':'off'),p.estado==='pagado'?'Pagado':p.estado==='pendiente'?'Pendiente':'Fallido');
+    const t=el('div');t.append(st,document.createTextNode(' · '+money(p.monto)+' · '+(p.paquetes?.nombre||'')+' ('+p.foto_ids.length+' fotos)'));
+    c.append(t,el('div',null,p.nombre+' · '+p.telefono+(p.email?' · '+p.email:'')),el('div','meta',(p.eventos?.nombre||'')+' · '+new Date(p.creado).toLocaleString('es-SV')));
+    L.append(c);
+  }
+}
+
+init();
+}
+</script>
+</body>
+</html>

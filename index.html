@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mdrno foto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#111);--ink:light-dark(#0b0b0b,#f4f1ea);--card:light-dark(#fff,#1c1c1c);--lime:#c6ff3d;--org:#ff6a1a;--blu:#2b4bff;--blk:#0b0b0b;--line:light-dark(#0b0b0b,#f4f1ea)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.stk{border:3px solid var(--line);box-shadow:5px 5px 0 var(--line);border-radius:14px}
+.btn{min-height:48px;padding:10px 18px;border:3px solid var(--blk);border-radius:999px;background:var(--lime);color:var(--blk);font-weight:800;box-shadow:3px 3px 0 var(--blk);text-decoration:none;display:inline-grid;place-items:center}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--blk)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.ghost{background:transparent;color:var(--ink);border:3px solid var(--line);border-radius:999px;min-height:48px;padding:10px 18px;font-weight:700}
+button:focus-visible,a:focus-visible,input:focus-visible,.ph:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+header{background:var(--blk);color:#f4f1ea}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.logo{font-family:"Archivo Black";font-size:22px;display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none}
+.logo b{background:var(--lime);color:var(--blk);padding:2px 10px;border-radius:8px;transform:rotate(-3deg);display:inline-block}
+.hero{background:var(--blu);color:#fff;border-bottom:3px solid var(--blk)}
+.hero .wrap{padding-block:28px 34px;display:grid;gap:14px}
+.tag{justify-self:start;background:var(--org);color:var(--blk);font-weight:800;padding:6px 14px;border-radius:999px;border:3px solid var(--blk);transform:rotate(-2deg)}
+.hero h1{font-size:clamp(32px,7vw,52px)}
+.hero p{margin:0;max-width:60ch;font-size:17px}
+.sec{padding-block:26px}
+.sec h2{font-size:28px;margin-bottom:12px}
+.pks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px}
+.p{background:var(--card);padding:16px;text-align:left;color:var(--ink);display:grid;gap:4px}
+.p .n{font-family:"Archivo Black";font-size:20px}
+.p .pr{font-family:"Archivo Black";font-size:34px}
+.p .d{font-size:15px;opacity:.8}
+.p[aria-pressed=true]{background:var(--lime);color:var(--blk);transform:rotate(-1deg)}
+.gal{padding-bottom:120px}
+.hint{margin:0 0 14px;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ph{position:relative;border:3px solid var(--line);border-radius:12px;overflow:hidden;background:#222 center/cover no-repeat;aspect-ratio:3/2;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ph .num{position:absolute;left:6px;bottom:6px;background:var(--blk);color:#fff;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px}
+.ph .chk{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:50%;border:3px solid var(--blk);background:#fff;display:grid;place-items:center;font-weight:800;color:var(--blk)}
+.ph .zoom{position:absolute;right:6px;bottom:6px;background:#fff;color:var(--blk);border:2px solid var(--blk);border-radius:8px;font-size:13px;font-weight:700;padding:4px 10px;min-height:32px}
+.ph.on{border-color:var(--org);box-shadow:0 0 0 3px var(--org)}
+.ph.on .chk{background:var(--org)}
+body.hide .grid,body.hide #lbImg{filter:blur(30px)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--blk);color:#fff;border-top:3px solid var(--lime);z-index:5}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.bar b{font-family:"Archivo Black";font-size:20px}
+.bar small{display:block;opacity:.75;font-size:14px}
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;place-items:center;padding:16px;z-index:10}
+.mod.open{display:grid}
+.box{background:var(--card);color:var(--ink);width:min(560px,100%);max-height:90vh;overflow:auto;padding:20px;display:grid;gap:12px}
+.box h3{font-size:24px}
+.box label{font-weight:700;display:grid;gap:4px}
+.box input{font:inherit;font-size:16px;padding:12px;border:3px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.sum{background:var(--bg);border-radius:10px;padding:12px;font-size:15px;white-space:pre-line}
+.note{font-size:14px;opacity:.85;margin:0}
+.err{color:var(--org);font-weight:700}
+.lb .box{width:min(1000px,100%);padding:12px}
+#lbImg{width:100%;aspect-ratio:3/2;background:#111 center/contain no-repeat;border-radius:8px;-webkit-touch-callout:none}
+.evs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.ev{background:var(--card);color:var(--ink);padding:18px;text-decoration:none;display:grid;gap:4px}
+.ev b{font-family:"Archivo Black";font-size:22px;line-height:1.1}
+.dl{display:grid;gap:10px;margin-top:14px}
+.dl a{background:var(--card);color:var(--ink);padding:12px 16px;text-decoration:none;font-weight:700;display:flex;justify-content:space-between}
+.state{font-size:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="./"><b>Mdrno</b> foto</a></div></header>
+
+<main id="vEventos" hidden>
+  <section class="hero"><div class="wrap">
+    <span class="tag">Galerías</span>
+    <h1>Encontrá tus fotos</h1>
+    <p>Elegí tu evento, marcá tus fotos favoritas y recibilas en alta resolución al instante.</p>
+  </div></section>
+  <section class="wrap sec"><div class="evs" id="evList"><p>Cargando eventos…</p></div></section>
+</main>
+
+<main id="vGaleria" hidden>
+  <section class="hero"><div class="wrap">
+    <span class="tag" id="evDate"></span>
+    <h1 id="evName">Cargando…</h1>
+    <p>Elegí tu paquete, marcá tus fotos y pagá con tarjeta. Al confirmarse el pago, descargás tus fotos en alta resolución y sin marca de agua.</p>
+  </div></section>
+  <section class="wrap sec">
+    <h2>1 · Elegí tu paquete</h2>
+    <div class="pks" id="pks"></div>
+  </section>
+  <section class="wrap gal">
+    <h2>2 · Marcá tus fotos</h2>
+    <p class="hint" id="hint">Tocá una foto para seleccionarla. Tocá «Ver» para verla en grande.</p>
+    <div class="grid" id="grid"></div>
+  </section>
+  <div class="bar"><div class="wrap">
+    <div><b id="cnt">0 / 0</b><small id="pkName"></small></div>
+    <button class="btn" id="go" disabled>Continuar</button>
+  </div></div>
+</main>
+
+<main id="vPedido" hidden>
+  <section class="hero"><div class="wrap">
+    <span class="tag">Tu pedido</span>
+    <h1 id="pdTitle">Verificando tu pago…</h1>
+    <p id="pdSub"></p>
+  </div></section>
+  <section class="wrap sec">
+    <p class="state" id="pdState"></p>
+    <div id="pdZip" hidden><button class="btn" id="zipBtn">Descargar todas (.zip)</button> <span class="note" id="zipStat"></span></div>
+    <div class="dl" id="pdList"></div>
+    <p class="note" id="pdNote" style="margin-top:16px"></p>
+  </section>
+</main>
+
+<div class="mod" id="ck"><div class="box stk">
+  <h3>3 · Datos y pago</h3>
+  <div class="sum" id="sum"></div>
+  <label>Tu nombre<input id="nm" autocomplete="name" maxlength="120"></label>
+  <label>Tu WhatsApp<input id="tel" inputmode="tel" autocomplete="tel" placeholder="7000 0000" maxlength="30"></label>
+  <label>Tu correo (opcional, para el comprobante)<input id="em" type="email" autocomplete="email" maxlength="160"></label>
+  <p class="note">Te vamos a llevar a Wompi para pagar con tarjeta de forma segura. Al aprobarse, volvés aquí y descargás tus fotos.</p>
+  <p class="note err" id="err"></p>
+  <div class="row"><button class="ghost" id="ckClose">Volver</button><button class="btn" id="pay">Pagar</button></div>
+</div></div>
+
+<div class="mod lb" id="lb"><div class="box stk">
+  <div id="lbImg"></div>
+  <div class="row"><button class="ghost" id="lbClose">Cerrar</button><button class="btn" id="lbSel">Seleccionar</button></div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const C=window.MDRNO||{};
+const $=id=>document.getElementById(id);
+const qs=new URLSearchParams(location.search);
+const money=n=>'$'+Number(n).toFixed(2);
+const pad=n=>'#'+String(n).padStart(3,'0');
+const fmt=d=>{if(!d)return'';const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('es-SV',{weekday:'long',day:'numeric',month:'long'})};
+const show=id=>['vEventos','vGaleria','vPedido'].forEach(s=>$(s).hidden=s!==id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function errMsg(error){try{return (await error.context.json()).error||'Error'}catch(e){return 'No se pudo conectar. Revisá tu internet.'}}
+
+if(!C.SUPABASE_URL||C.SUPABASE_URL.includes('TU-PROYECTO')){
+  document.body.insertAdjacentHTML('beforeend','<p class="wrap" style="padding:24px">Falta configurar config.js con los datos de Supabase.</p>');
+  throw new Error('config');
+}
+const sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
+const pub=a=>sb.storage.from('previews').getPublicUrl(a).data.publicUrl;
+
+let evento=null,paqs=[],fotos=[],pk=0,sel=new Set(),cur=-1;
+
+/* ---------- lista de eventos ---------- */
+async function listar(){
+  show('vEventos');
+  const {data,error}=await sb.from('eventos').select('nombre,fecha,slug').eq('activo',true).order('fecha',{ascending:false});
+  const L=$('evList');L.innerHTML='';
+  if(error||!data.length){L.innerHTML='<p>No hay eventos publicados todavía.</p>';return}
+  for(const e of data){
+    const a=document.createElement('a');a.className='ev stk';a.href='?e='+encodeURIComponent(e.slug);
+    const b=document.createElement('b');b.textContent=e.nombre;const s=document.createElement('span');s.textContent=fmt(e.fecha);
+    a.append(b,s);L.appendChild(a);
+  }
+}
+
+/* ---------- galería ---------- */
+async function verEvento(slug){
+  show('vGaleria');
+  const {data:ev}=await sb.from('eventos').select('id,nombre,fecha').eq('slug',slug).eq('activo',true).maybeSingle();
+  if(!ev){$('evName').textContent='Evento no encontrado';$('hint').textContent='Revisá el enlace o volvé al inicio.';return}
+  evento=ev;$('evName').textContent=ev.nombre;$('evDate').textContent=fmt(ev.fecha)||'Evento';document.title=ev.nombre+' · Mdrno foto';
+  const [p,f]=await Promise.all([
+    sb.from('paquetes').select('id,nombre,cantidad,precio').order('cantidad'),
+    sb.from('fotos').select('id,codigo,archivo').eq('evento_id',ev.id).order('codigo').range(0,4999)
+  ]);
+  paqs=p.data||[];fotos=f.data||[];
+  if(!fotos.length)$('hint').textContent='Todavía no hay fotos en este evento. Volvé pronto.';
+  $('pks').innerHTML='';
+  paqs.forEach((q,i)=>{
+    const b=document.createElement('button');b.className='p stk';
+    b.innerHTML='<span class="n"></span><span class="pr"></span><span class="d"></span>';
+    b.querySelector('.n').textContent=q.nombre;b.querySelector('.pr').textContent=money(q.precio);
+    b.querySelector('.d').textContent=q.cantidad===1?'1 foto en alta resolución':q.cantidad+' fotos en alta resolución';
+    b.onclick=()=>{pk=i;if(sel.size>q.cantidad)sel=new Set([...sel].slice(0,q.cantidad));update();$('grid').scrollIntoView({behavior:'smooth',block:'start'})};
+    $('pks').appendChild(b);
+  });
+  drawGrid();update();
+}
+
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.style.backgroundImage=`url("${e.target.dataset.u}")`;io.unobserve(e.target)}},{rootMargin:'500px'});
+function drawGrid(){
+  const g=$('grid');g.innerHTML='';
+  fotos.forEach((p,i)=>{
+    const b=document.createElement('div');b.className='ph';b.tabIndex=0;b.setAttribute('role','checkbox');b.dataset.u=pub(p.archivo);
+    b.innerHTML='<span class="num"></span><span class="chk"></span><button class="zoom" type="button">Ver</button>';
+    b.querySelector('.num').textContent=pad(p.codigo);
+    b.addEventListener('click',e=>{if(e.target.classList.contains('zoom'))openLb(i);else toggle(i)});
+    b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle(i)}});
+    g.appendChild(b);io.observe(b);
+  });
+}
+function toggle(i){
+  const max=paqs[pk]?.cantidad||0;
+  if(sel.has(i))sel.delete(i);
+  else if(sel.size<max)sel.add(i);
+  else{$('hint').textContent=`Tu paquete permite ${max} foto(s). Quitá una o elegí un paquete más grande.`;return}
+  $('hint').textContent='Tocá una foto para seleccionarla. Tocá «Ver» para verla en grande.';
+  update();
+}
+function update(){
+  [...$('grid').children].forEach((b,i)=>{const on=sel.has(i);b.classList.toggle('on',on);b.setAttribute('aria-checked',on);b.querySelector('.chk').textContent=on?'✓':''});
+  const P=paqs[pk];if(!P)return;
+  $('cnt').textContent=`${sel.size} / ${P.cantidad}`;
+  $('pkName').textContent=`Paquete ${P.nombre} · ${money(P.precio)}`;
+  $('go').disabled=sel.size!==P.cantidad;
+  $('go').textContent=sel.size===P.cantidad?'Continuar':`Faltan ${P.cantidad-sel.size}`;
+  [...$('pks').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===pk));
+  $('lbSel').textContent=sel.has(cur)?'Quitar selección':'Seleccionar';
+}
+function openLb(i){cur=i;$('lbImg').style.backgroundImage=`url("${pub(fotos[i].archivo)}")`;$('lb').classList.add('open');update()}
+$('lbClose').onclick=()=>$('lb').classList.remove('open');
+$('lbSel').onclick=()=>toggle(cur);
+
+$('go').onclick=()=>{
+  const P=paqs[pk],codes=[...sel].sort((a,b)=>a-b).map(i=>pad(fotos[i].codigo));
+  $('sum').textContent=`${evento.nombre}\nPaquete ${P.nombre} — ${money(P.precio)}\nFotos: ${codes.join(', ')}`;
+  $('pay').textContent='Pagar '+money(P.precio);$('err').textContent='';$('ck').classList.add('open');
+};
+$('ckClose').onclick=()=>$('ck').classList.remove('open');
+$('pay').onclick=async()=>{
+  const nombre=$('nm').value.trim(),telefono=$('tel').value.trim(),email=$('em').value.trim();
+  if(!nombre||!telefono){$('err').textContent='Escribí tu nombre y tu WhatsApp.';return}
+  $('pay').disabled=true;$('pay').textContent='Preparando pago…';
+  const {data,error}=await sb.functions.invoke('crear-pedido',{body:{evento_id:evento.id,paquete_id:paqs[pk].id,foto_ids:[...sel].map(i=>fotos[i].id),nombre,telefono,email}});
+  if(error||!data?.url){$('err').textContent=error?await errMsg(error):'No se pudo crear el pedido.';$('pay').disabled=false;$('pay').textContent='Pagar '+money(paqs[pk].precio);return}
+  location.href=data.url;
+};
+
+/* ---------- protección ---------- */
+const enGaleria=()=>!$('vGaleria').hidden;
+['contextmenu','dragstart','copy','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{if(enGaleria()&&!e.target.closest('input'))e.preventDefault()}));
+const hide=on=>document.body.classList.toggle('hide',on&&enGaleria());
+window.addEventListener('blur',()=>hide(true));window.addEventListener('focus',()=>hide(false));
+document.addEventListener('visibilitychange',()=>hide(document.hidden));
+document.addEventListener('keydown',e=>{if(e.key==='PrintScreen'||((e.metaKey||e.ctrlKey)&&e.shiftKey&&/[345s]/i.test(e.key))||((e.ctrlKey||e.metaKey)&&/^[sp]$/i.test(e.key))){hide(true);setTimeout(()=>hide(false),1500);if(/^[sp]$/i.test(e.key))e.preventDefault()}});
+document.addEventListener('keyup',e=>{if(e.key==='PrintScreen'){hide(true);setTimeout(()=>hide(false),1500)}});
+document.querySelectorAll('.mod').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+
+/* ---------- pedido / descarga ---------- */
+let pedidoData=null;
+async function verPedido(id){
+  show('vPedido');$('pdState').textContent='Estamos confirmando tu pago con el banco…';
+  for(let i=0;i<30;i++){
+    const {data,error}=await sb.functions.invoke('descargar',{body:{pedido:id}});
+    if(error){$('pdTitle').textContent='Pedido no encontrado';$('pdState').textContent=await errMsg(error);return}
+    $('pdSub').textContent=[data.evento,data.paquete&&'Paquete '+data.paquete].filter(Boolean).join(' · ');
+    if(data.estado==='pagado')return listo(data);
+    if(data.estado==='fallido'){$('pdTitle').textContent='Pago no aprobado';$('pdState').textContent='Tu pago no se completó. Volvé a la galería e intentá de nuevo.';return}
+    await sleep(3000);
+  }
+  $('pdTitle').textContent='Pago en revisión';
+  $('pdState').textContent='Todavía no recibimos la confirmación. Si ya pagaste, recargá esta página en unos minutos. Guardá este enlace: aquí vas a poder descargar tus fotos.';
+}
+function listo(d){
+  pedidoData=d;
+  $('pdTitle').textContent='¡Listo, '+(d.nombre||'')+'!';
+  if(d.vencido){$('pdState').textContent='El plazo de descarga de este pedido ya venció. Escribinos y te ayudamos.';return}
+  $('pdState').textContent='Tu pago fue confirmado. Descargá tus fotos en alta resolución:';
+  $('pdZip').hidden=false;const L=$('pdList');L.innerHTML='';
+  for(const f of d.fotos){if(!f.url)continue;
+    const a=document.createElement('a');a.className='stk';a.href=f.url+'&download='+encodeURIComponent('mdrno-foto-'+String(f.codigo).padStart(3,'0')+'.jpg');
+    a.innerHTML='<span></span><span>Descargar ↓</span>';a.firstChild.textContent='Foto '+pad(f.codigo);L.appendChild(a);}
+  $('pdNote').textContent='Los enlaces de descarga duran 24 horas; si vencen, recargá esta página. Tenés 30 días desde tu pago.'+(C.WHATSAPP?' ¿Dudas? WhatsApp +'+C.WHATSAPP:'');
+}
+$('zipBtn').onclick=async()=>{
+  if(!pedidoData)return;const fs=pedidoData.fotos.filter(f=>f.url);
+  $('zipBtn').disabled=true;const zip=new JSZip();
+  try{
+    for(let i=0;i<fs.length;i++){$('zipStat').textContent=`Preparando ${i+1} de ${fs.length}…`;
+      const r=await fetch(fs[i].url);zip.file('mdrno-foto-'+String(fs[i].codigo).padStart(3,'0')+'.jpg',await r.blob());}
+    $('zipStat').textContent='Comprimiendo…';
+    const blob=await zip.generateAsync({type:'blob'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mdrno-foto.zip';document.body.appendChild(a);a.click();a.remove();
+    $('zipStat').textContent='Listo.';
+  }catch(e){$('zipStat').textContent='No se pudo armar el zip. Descargá las fotos una por una.'}
+  $('zipBtn').disabled=false;
+};
+
+const ped=qs.get('pedido'),slug=qs.get('e');
+if(ped)verPedido(ped);else if(slug)verEvento(slug);else listar();
+}
+</script>
+</body>
+</html>
